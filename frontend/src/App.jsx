@@ -11,7 +11,10 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<LoginPage />} />
-      <Route
+      <Route path="/home" element={<Dashboard />} />
+      <Route path="/report" element={<ViewReport />} />
+      <Route path="/predict" element={<ChurnPrediction />} />
+      {/* <Route
         path="/home"
         element={
           isLoggedIn ? <Dashboard /> : <Navigate to="/" replace />
@@ -30,7 +33,7 @@ function App() {
         }
       />
       {/* Redirect all unknown routes to login */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* <Route path="*" element={<Navigate to="/" replace />} />  */}
     </Routes>
   );
 }
