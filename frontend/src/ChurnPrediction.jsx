@@ -6,9 +6,46 @@ import {
   Tooltip,
   ResponsiveContainer,
   Legend,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as BarTooltip,
 } from "recharts";
 
 const COLORS = ["#ff4d4f", "#22c55e"];
+
+// Feature explanations for XAI
+const featureExplanations = {
+  "tenure": "Customers with shorter tenure are at higher risk. New customers in their first 6 months require stronger onboarding, engagement programs, and support to build loyalty.",
+  "complain": "High complaint volume indicates service issues. Customers who complain frequently may churn if issues aren't resolved quickly. Improve complaint resolution processes and follow-up care.",
+  "cashbackamount": "Low cashback rewards reduce incentive to stay. Consider increasing rewards for loyal customers or offering personalized incentive programs.",
+  "dayssincelastorder": "Customers with longer gaps since last purchase are disengaging. Re-engagement campaigns, exclusive offers, or personalized recommendations can revive dormant customers.",
+  "maritalstatus": "Relationship status correlates with purchasing behavior and commitment. Single customers may have different needs. Tailor offerings based on life stage.",
+  "monthlycharges": "High monthly fees increase churn risk. Review pricing strategy, offer tiered plans, or bundle services to provide better value perception.",
+  "totalcharges": "Customers with low total spend may view you as non-essential. Build stronger relationships and increase engagement with lower-value customers.",
+  "contractlength": "Month-to-month contracts increase churn. Incentivize longer commitments with discounts or exclusive benefits.",
+  "internetspeed": "Poor service quality drives dissatisfaction. Upgrade infrastructure, improve service consistency, and communicate improvements to customers.",
+  "customservicecalls": "Frequent support calls indicate unresolved issues. Improve first-contact resolution, create better self-service options, and proactively reach out.",
+  "accountage": "Account age affects loyalty. New accounts need nurturing; older accounts may feel taken for granted. Implement retention programs for long-standing customers.",
+  "daysincelastvisit": "Long gaps in engagement indicate declining interest. Use targeted campaigns, special offers, or personalized content to re-engage dormant users.",
+  "clickedads": "Low ad engagement suggests poor targeting or interest mismatch. Refine marketing strategy and messaging to better align with customer interests.",
+  "paymentmethod": "Payment friction affects retention. Simplify checkout, offer multiple payment options, and provide secure, easy payment methods.",
+  "productpurchased": "Product mix affects loyalty. Analyze which products have higher churn and optimize inventory or marketing around stickier products.",
+  "returnfrequency": "High return rates indicate product dissatisfaction. Focus on product quality, better descriptions, and customer expectations management.",
+};
+
+// Function to get explanation for a feature
+const getFeatureExplanation = (featureName) => {
+  const lowerFeature = featureName.toLowerCase();
+  for (const [key, explanation] of Object.entries(featureExplanations)) {
+    if (lowerFeature.includes(key) || key.includes(lowerFeature)) {
+      return explanation;
+    }
+  }
+  return "This factor significantly influences customer churn behavior. Analyze this metric closely and develop targeted strategies to improve customer retention.";
+};
 
 function ChurnPrediction() {
 
@@ -390,18 +427,29 @@ const predictManual = () => {
         )}
 
         {chartData.length > 0 && (
-          <div style={{ width: "100%", height: 350, marginTop: 45 }}>
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie data={chartData} dataKey="value" outerRadius={120} label>
-                  {chartData.map((entry, index) => (
-                    <Cell key={index} fill={COLORS[index]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
+          <div style={{ width: "100%", marginTop: 45 }}>
+            <h3 style={{ textAlign: "center", marginBottom: 20, color: "#60a5fa" }}>
+              📊 Churn vs Retention Overview
+            </h3>
+            <div style={{ width: "100%", height: 350 }}>
+              <ResponsiveContainer>
+                <PieChart>
+                  <Pie 
+                    data={chartData} 
+                    dataKey="value" 
+                    outerRadius={120} 
+                    label={({ name, value, percent }) => `${name}: ${value} (${(percent * 100).toFixed(1)}%)`}
+                    labelLine={true}
+                  >
+                    {chartData.map((entry, index) => (
+                      <Cell key={index} fill={COLORS[index]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value) => `${value} customers`} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         )}
 
@@ -451,39 +499,124 @@ const predictManual = () => {
           </div>
         )}
 
-        {/* XAI DISPLAY */}
+        {/* XAI DISPLAY - DETAILED */}
         {xai.length > 0 && (
-          <div style={{ marginTop: 30, textAlign: "center" }}>
-            <h3 style={{ marginBottom: 15 }}>
-              Top Factors Influencing Churn
+          <div style={{ marginTop: 40, padding: "20px", background: "#1e293b", borderRadius: "10px", border: "1px solid #334155" }}>
+            <h3 style={{ marginBottom: 20, textAlign: "center", color: "#60a5fa" }}>
+              🎯 Top Factors Influencing Churn
             </h3>
-            {xai.map((item, index) => (
-              <div key={index} style={{ marginBottom: 6 }}>
-                {index + 1}. {item.feature} — {item.impact.toFixed(4)}
-              </div>
-            ))}
+            <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+              {xai.map((item, index) => (
+                <div key={index} style={{ 
+                  marginBottom: 15, 
+                  padding: "15px", 
+                  background: "#0f172a", 
+                  borderRadius: "8px",
+                  borderLeft: "4px solid #ff4d4f"
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
+                    <div style={{ flex: 1 }}>
+                      <span style={{ fontWeight: "bold", color: "#fbbf24", fontSize: "16px" }}>
+                        #{index + 1}: {item.feature}
+                      </span>
+                      <span style={{ color: "#ff4d4f", fontWeight: "bold", marginLeft: "12px", fontSize: "14px" }}>
+                        Impact: {(item.impact * 100).toFixed(2)}%
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ marginTop: "10px", fontSize: "13px", color: "#cbd5e1", lineHeight: "1.5" }}>
+                    {getFeatureExplanation(item.feature)}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
         {commonReason && (
-          <div style={{ marginTop: 30, textAlign: "center" }}>
-            <h3>Common Reason for Churn</h3>
-            <p style={{ maxWidth: "900px", margin: "0 auto" }}>
+          <div style={{ marginTop: 30, padding: "20px", background: "#1e293b", borderRadius: "10px", border: "1px solid #334155" }}>
+            <h3 style={{ marginBottom: 15, color: "#60a5fa" }}> Common Reason for Churn</h3>
+            <div style={{ 
+              background: "#0f172a", 
+              padding: "16px", 
+              borderRadius: "8px", 
+              borderLeft: "4px solid #fbbf24",
+              maxWidth: "900px", 
+              margin: "0 auto",
+              lineHeight: "1.6",
+              color: "#e2e8f0"
+            }}>
               {commonReason}
-            </p>
+            </div>
           </div>
         )}
 
         {avoidPoints.length > 0 && (
-          <div style={{ marginTop: 25 }}>
-            <h3 style={{ textAlign: "center" }}>
-              Action Plan to Reduce Churn
+          <div style={{ marginTop: 30, padding: "20px", background: "#1e293b", borderRadius: "10px", border: "1px solid #334155" }}>
+            <h3 style={{ marginBottom: 15, color: "#60a5fa" }}>
+                Action Plan to Reduce Churn
             </h3>
-            <ul style={{ maxWidth: "700px", margin: "0 auto" }}>
+            <div style={{ maxWidth: "900px", margin: "0 auto" }}>
               {avoidPoints.map((point, index) => (
-                <li key={index}>{point}</li>
+                <div key={index} style={{
+                  marginBottom: 12,
+                  padding: "12px",
+                  background: "#0f172a",
+                  borderRadius: "8px",
+                  borderLeft: "4px solid #22c55e",
+                  display: "flex",
+                  gap: "12px"
+                }}>
+                  <span style={{ color: "#22c55e", fontWeight: "bold", minWidth: "24px" }}>
+                    {index + 1}.
+                  </span>
+                  <span style={{ color: "#e2e8f0" }}>{point}</span>
+                </div>
               ))}
-            </ul>
+            </div>
+          </div>
+        )}
+
+        {/* FEATURE IMPORTANCE BAR CHART */}
+        {xai.length > 0 && (
+          <div style={{ marginTop: 40, padding: "20px", background: "#1e293b", borderRadius: "10px", border: "1px solid #334155" }}>
+            <h3 style={{ marginBottom: 20, textAlign: "center", color: "#60a5fa" }}>
+                Feature Impact Analysis (Bar Chart)
+            </h3>
+            <div style={{ width: "100%", height: 400 }}>
+              <ResponsiveContainer>
+                <BarChart
+                  data={xai.map((item) => ({
+                    feature: item.feature.length > 15 ? item.feature.substring(0, 12) + "..." : item.feature,
+                    fullFeature: item.feature,
+                    impact: parseFloat((item.impact * 100).toFixed(2)),
+                  }))}
+                  margin={{ top: 20, right: 30, left: 20, bottom: 80 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                  <XAxis 
+                    dataKey="feature" 
+                    angle={0} 
+                    textAnchor="middle" 
+                    height={60}
+                    tick={{ fill: "#cbd5e1", fontSize: 11 }}
+                  />
+                  <YAxis 
+                    label={{ value: "Impact (%)", angle: -90, position: "insideLeft" }}
+                    tick={{ fill: "#cbd5e1" }}
+                  />
+                  <BarTooltip 
+                    contentStyle={{ background: "#0f172a", border: "1px solid #334155", color: "#e2e8f0" }}
+                    formatter={(value) => `${value.toFixed(2)}%`}
+                    labelFormatter={(label) => `Feature: ${label}`}
+                  />
+                  <Bar dataKey="impact" fill="#2563eb" name="Impact Score" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{ marginTop: 15, textAlign: "center", color: "#cbd5e1", fontSize: "13px" }}>
+              Higher values indicate stronger influence on churn prediction
+            </div>
           </div>
         )}
 

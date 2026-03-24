@@ -1,5 +1,11 @@
 flask
+flask-cors
+flask-bcrypt
 pandas
 scikit-learn
 lifetimes
 joblib
+pymongo
+shap
+llama-cpp-python
+huggingface-hub

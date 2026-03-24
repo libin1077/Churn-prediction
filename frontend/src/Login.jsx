@@ -77,7 +77,7 @@ export default function LoginPage() {
   return (
     <div style={pageStyle}>
       <form onSubmit={handleSubmit} style={cardStyle} data-testid="login-form">
-        ,<img src={logo} className="logo" alt="cp_logo2" style={logoStyle} />
+        <img src={logo} className="logo" alt="cp_logo2" style={logoStyle} />
         <h1 style={titleStyle}>
           {isRegister ? "Create Account" : "Welcome Back"}
         </h1>
