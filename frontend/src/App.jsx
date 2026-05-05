@@ -6,7 +6,7 @@ import ViewReport from "./ViewReport.jsx";
 
 function App() {
   // Simple auth check using localStorage
-  const isLoggedIn = localStorage.getItem("loggedIn") === "true";
+  const isLoggedIn = localStorage.getItem("loggedIn") == "true";
 
   return (
     <Routes>

@@ -44,7 +44,7 @@ const getFeatureExplanation = (featureName) => {
       return explanation;
     }
   }
-  return "This factor significantly influences customer churn behavior. Analyze this metric closely and develop targeted strategies to improve customer retention.";
+  return "This factor significantly influences customer churn behafindvior. Analyze this metric closely and develop targeted strategies to improve customer retention.";
 };
 
 function ChurnPrediction() {
@@ -111,7 +111,7 @@ function ChurnPrediction() {
 
         setResultData(data.records);
         setStatus(
-          `Prediction done!\nOverall Churn Probability: ${data.overall_churn_probability}%`
+          `Prediction done!`
         );
 
         setXai(data.top_features || []);
@@ -429,7 +429,7 @@ const predictManual = () => {
         {chartData.length > 0 && (
           <div style={{ width: "100%", marginTop: 45 }}>
             <h3 style={{ textAlign: "center", marginBottom: 20, color: "#60a5fa" }}>
-              📊 Churn vs Retention Overview
+                Churn vs Retention Overview
             </h3>
             <div style={{ width: "100%", height: 350 }}>
               <ResponsiveContainer>
